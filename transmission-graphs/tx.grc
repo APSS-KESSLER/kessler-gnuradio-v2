@@ -122,7 +122,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [448, 432.0]
+    coordinate: [464, 464.0]
     rotation: 0
     state: enabled
 - name: digital_gfsk_mod_0
@@ -143,7 +143,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [688, 364.0]
+    coordinate: [648, 368.0]
     rotation: 0
     state: enabled
 - name: import_0
@@ -176,7 +176,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [208, 356.0]
+    coordinate: [232, 360.0]
     rotation: 0
     state: enabled
 - name: pdu_pdu_to_stream_x_0
@@ -194,7 +194,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [448, 380.0]
+    coordinate: [464, 384.0]
     rotation: 0
     state: enabled
 - name: qtgui_waterfall_sink_x_0
@@ -255,7 +255,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [968, 476.0]
+    coordinate: [920, 464.0]
     rotation: 0
     state: enabled
 - name: soapy_hackrf_sink_0
@@ -263,9 +263,9 @@ blocks:
   parameters:
     affinity: ''
     alias: ''
-    amp: 'False'
+    amp: 'True'
     bandwidth: '0'
-    center_freq: 436e6
+    center_freq: 436.5e6
     comment: ''
     dev_args: ''
     samp_rate: samp_rate
@@ -275,7 +275,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [968, 384.0]
+    coordinate: [920, 392.0]
     rotation: 0
     state: enabled
 

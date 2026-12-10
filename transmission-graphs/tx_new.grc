@@ -110,7 +110,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [432, 360.0]
+    coordinate: [448, 288.0]
     rotation: 0
     state: enabled
 - name: digital_gfsk_mod_0
@@ -131,7 +131,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [680, 196.0]
+    coordinate: [656, 200.0]
     rotation: 0
     state: enabled
 - name: import_0
@@ -164,7 +164,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 188.0]
+    coordinate: [224, 192.0]
     rotation: 0
     state: enabled
 - name: pdu_pdu_to_stream_x_0
@@ -182,7 +182,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [448, 212.0]
+    coordinate: [448, 216.0]
     rotation: 0
     state: enabled
 - name: soapy_hackrf_sink_0
@@ -192,17 +192,17 @@ blocks:
     alias: ''
     amp: 'True'
     bandwidth: '0'
-    center_freq: 435.5e6
+    center_freq: 436.5e6
     comment: ''
     dev_args: ''
-    samp_rate: samp_rate
+    samp_rate: (samp_rate)
     type: fc32
     vga: '47'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1072, 216.0]
+    coordinate: [872, 224.0]
     rotation: 0
     state: enabled
 

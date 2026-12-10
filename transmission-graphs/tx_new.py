@@ -58,9 +58,9 @@ class tx_new(gr.top_block):
 
         self.soapy_hackrf_sink_0 = soapy.sink(dev, "fc32", 1, '',
                                   stream_args, tune_args, settings)
-        self.soapy_hackrf_sink_0.set_sample_rate(0, samp_rate)
+        self.soapy_hackrf_sink_0.set_sample_rate(0, (samp_rate))
         self.soapy_hackrf_sink_0.set_bandwidth(0, 0)
-        self.soapy_hackrf_sink_0.set_frequency(0, 435.5e6)
+        self.soapy_hackrf_sink_0.set_frequency(0, 436.5e6)
         self.soapy_hackrf_sink_0.set_gain(0, 'AMP', True)
         self.soapy_hackrf_sink_0.set_gain(0, 'VGA', min(max(47, 0.0), 47.0))
         self.pdu_pdu_to_stream_x_0 = pdu.pdu_to_stream_b(pdu.EARLY_BURST_BALK, 64)
@@ -104,7 +104,7 @@ class tx_new(gr.top_block):
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
         self.set_sensitivity((2 * math.pi * self.freq_deviation) / self.samp_rate)
-        self.soapy_hackrf_sink_0.set_sample_rate(0, self.samp_rate)
+        self.soapy_hackrf_sink_0.set_sample_rate(0, (self.samp_rate))
 
     def get_freq_deviation(self):
         return self.freq_deviation
