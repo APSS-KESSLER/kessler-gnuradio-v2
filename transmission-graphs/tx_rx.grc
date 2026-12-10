@@ -521,7 +521,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [344, 972.0]
+    coordinate: [512, 916.0]
     rotation: 0
     state: enabled
 - name: qtgui_waterfall_sink_x_2
@@ -702,7 +702,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [80, 908.0]
+    coordinate: [128, 860.0]
     rotation: 0
     state: enabled
 - name: soapy_rtlsdr_source_0
