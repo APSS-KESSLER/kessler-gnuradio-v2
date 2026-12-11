@@ -66,6 +66,7 @@ from gnuradio import uhd
 import time
 import math
 import pi_usrp_gpredict_epy_block_0 as epy_block_0  # embedded python block
+import pi_usrp_gpredict_epy_block_0_0 as epy_block_0_0  # embedded python block
 import sip
 import threading
 
@@ -134,9 +135,9 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
 
         self.uhd_usrp_source_0.set_center_freq(435e6, 0)
         self.uhd_usrp_source_0.set_antenna("RX2", 0)
-        self.uhd_usrp_source_0.set_normalized_gain(0.3, 0)
+        self.uhd_usrp_source_0.set_normalized_gain(0.25, 0)
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("", '')),
+            ",".join(("num_send_frames=256,num_recv_frames=256", '')),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -220,41 +221,6 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
         self._qtgui_waterfall_sink_x_0_0_1_win = sip.wrapinstance(self.qtgui_waterfall_sink_x_0_0_1.qwidget(), Qt.QWidget)
 
         self.top_layout.addWidget(self._qtgui_waterfall_sink_x_0_0_1_win)
-        self.qtgui_waterfall_sink_x_0_0_0 = qtgui.waterfall_sink_c(
-            1024, #size
-            window.WIN_BLACKMAN_hARRIS, #wintype
-            0, #fc
-            samp_rate, #bw
-            "", #name
-            1, #number of inputs
-            None # parent
-        )
-        self.qtgui_waterfall_sink_x_0_0_0.set_update_time(0.10)
-        self.qtgui_waterfall_sink_x_0_0_0.enable_grid(False)
-        self.qtgui_waterfall_sink_x_0_0_0.enable_axis_labels(True)
-
-
-
-        labels = ['', '', '', '', '',
-                  '', '', '', '', '']
-        colors = [0, 0, 0, 0, 0,
-                  0, 0, 0, 0, 0]
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
-                  1.0, 1.0, 1.0, 1.0, 1.0]
-
-        for i in range(1):
-            if len(labels[i]) == 0:
-                self.qtgui_waterfall_sink_x_0_0_0.set_line_label(i, "Data {0}".format(i))
-            else:
-                self.qtgui_waterfall_sink_x_0_0_0.set_line_label(i, labels[i])
-            self.qtgui_waterfall_sink_x_0_0_0.set_color_map(i, colors[i])
-            self.qtgui_waterfall_sink_x_0_0_0.set_line_alpha(i, alphas[i])
-
-        self.qtgui_waterfall_sink_x_0_0_0.set_intensity_range(-140, 10)
-
-        self._qtgui_waterfall_sink_x_0_0_0_win = sip.wrapinstance(self.qtgui_waterfall_sink_x_0_0_0.qwidget(), Qt.QWidget)
-
-        self.top_layout.addWidget(self._qtgui_waterfall_sink_x_0_0_0_win)
         self.qtgui_waterfall_sink_x_0_0 = qtgui.waterfall_sink_c(
             1024, #size
             window.WIN_BLACKMAN_hARRIS, #wintype
@@ -389,6 +355,7 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
         self.pdu_pdu_to_tagged_stream_0 = pdu.pdu_to_tagged_stream(gr.types.byte_t, 'packet_len')
         self.network_socket_pdu_1 = network.socket_pdu('UDP_SERVER', '127.0.0.2', '2000', 10000, False)
         self.network_socket_pdu_0 = network.socket_pdu('UDP_CLIENT', '127.0.0.1', '2003', 10000, False)
+        self.epy_block_0_0 = epy_block_0_0.blk(len_tag_key="packet_len")
         self.epy_block_0 = epy_block_0.blk(prepend_bytes=6, append_bytes=6)
         self.digital_gfsk_mod_0 = digital.gfsk_mod(
             samples_per_symbol=(int(samp_rate // baud)),
@@ -399,7 +366,6 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
             do_unpack=True)
         self.blocks_tagged_stream_multiply_length_0 = blocks.tagged_stream_multiply_length(gr.sizeof_char*1, 'packet_len', (8*sps))
         self.blocks_message_debug_0_0 = blocks.message_debug(True, gr.log_levels.info)
-        self.blocks_message_debug_0 = blocks.message_debug(True, gr.log_levels.info)
         self.APSS_Rx_0 = APSS_Rx(
             Decimation=5,
             baud=baud,
@@ -412,7 +378,6 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
         ##################################################
         # Connections
         ##################################################
-        self.msg_connect((self.APSS_Rx_0, 'ESPS Out'), (self.blocks_message_debug_0, 'print'))
         self.msg_connect((self.APSS_Rx_0, 'Ax25 Out'), (self.blocks_message_debug_0_0, 'print'))
         self.msg_connect((self.APSS_Rx_0, 'ESPS Out'), (self.network_socket_pdu_0, 'pdus'))
         self.msg_connect((self.APSS_Rx_0, 'Ax25 Out'), (self.network_socket_pdu_0, 'pdus'))
@@ -423,8 +388,8 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
         self.connect((self.APSS_Rx_0, 1), (self.qtgui_waterfall_sink_x_0_0_1, 0))
         self.connect((self.APSS_Rx_0, 3), (self.qtgui_waterfall_sink_x_0_0_2, 0))
         self.connect((self.blocks_tagged_stream_multiply_length_0, 0), (self.digital_gfsk_mod_0, 0))
-        self.connect((self.digital_gfsk_mod_0, 0), (self.qtgui_waterfall_sink_x_0_0_0, 0))
-        self.connect((self.digital_gfsk_mod_0, 0), (self.uhd_usrp_sink_0, 0))
+        self.connect((self.digital_gfsk_mod_0, 0), (self.epy_block_0_0, 0))
+        self.connect((self.epy_block_0_0, 0), (self.uhd_usrp_sink_0, 0))
         self.connect((self.pdu_pdu_to_tagged_stream_0, 0), (self.blocks_tagged_stream_multiply_length_0, 0))
         self.connect((self.uhd_usrp_source_0, 0), (self.APSS_Rx_0, 0))
         self.connect((self.uhd_usrp_source_0, 0), (self.qtgui_waterfall_sink_x_0_0, 0))
@@ -465,7 +430,6 @@ class pi_usrp_gpredict(gr.top_block, Qt.QWidget):
         self.qtgui_time_sink_x_0_0.set_samp_rate(self.samp_rate)
         self.qtgui_time_sink_x_0_0_0.set_samp_rate(self.samp_rate)
         self.qtgui_waterfall_sink_x_0_0.set_frequency_range(0, self.samp_rate)
-        self.qtgui_waterfall_sink_x_0_0_0.set_frequency_range(0, self.samp_rate)
         self.qtgui_waterfall_sink_x_0_0_1.set_frequency_range(0, self.samp_rate)
         self.qtgui_waterfall_sink_x_0_0_2.set_frequency_range(0, self.samp_rate)
         self.uhd_usrp_sink_0.set_samp_rate(self.samp_rate)

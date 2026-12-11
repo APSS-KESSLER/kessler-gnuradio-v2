@@ -212,9 +212,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1224, 208.0]
+    coordinate: [1496, 80.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: blocks_message_debug_0_0
   id: blocks_message_debug
   parameters:
@@ -300,7 +300,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1136, 676.0]
+    coordinate: [1120, 676.0]
     rotation: 0
     state: enabled
 - name: epy_block_0
@@ -333,7 +333,39 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [256, 668.0]
+    coordinate: [304, 668.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0_0
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nimport pmt\nfrom gnuradio import gr\n\nclass\
+      \ blk(gr.sync_block):\n    def __init__(self, len_tag_key=\"packet_len\"):\n\
+      \        gr.sync_block.__init__(\n            self,\n            name=\"Add\
+      \ TX EOB Tag\",\n            in_sig=[np.complex64],\n            out_sig=[np.complex64],\n\
+      \        )\n        self.len_tag_key = pmt.intern(len_tag_key)\n        self.eob_key\
+      \ = pmt.intern(\"tx_eob\")\n        self.rem = 0\n\n    def work(self, input_items,\
+      \ output_items):\n        in0 = input_items[0]\n        out0 = output_items[0]\n\
+      \        n = len(in0)\n        out0[:] = in0\n\n        tags = self.get_tags_in_window(0,\
+      \ 0, n, self.len_tag_key)\n        tag_map = {t.offset - self.nitems_read(0):\
+      \ pmt.to_long(t.value) for t in tags}\n\n        for i in range(n):\n      \
+      \      if i in tag_map:\n                self.rem = tag_map[i]\n           \
+      \ if self.rem > 0:\n                self.rem -= 1\n                if self.rem\
+      \ == 0:\n                    self.add_item_tag(0, self.nitems_written(0) + i,\
+      \ self.eob_key, pmt.PMT_T)\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    len_tag_key: '"packet_len"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Add TX EOB Tag', 'blk', [('len_tag_key', "'packet_len'")], [('0',
+      'complex', 1)], [('0', 'complex', 1)], '', ['len_tag_key'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1336, 700.0]
     rotation: 0
     state: enabled
 - name: filter_fft_low_pass_filter_0
@@ -390,7 +422,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1464, 260.0]
+    coordinate: [1576, 252.0]
     rotation: 0
     state: enabled
 - name: network_socket_pdu_1
@@ -410,7 +442,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [0, 668.0]
+    coordinate: [88, 652.0]
     rotation: 0
     state: enabled
 - name: pdu_pdu_to_tagged_stream_0
@@ -427,7 +459,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [512, 676.0]
+    coordinate: [520, 676.0]
     rotation: 0
     state: enabled
 - name: qtgui_time_sink_x_0
@@ -782,67 +814,6 @@ blocks:
     coordinate: [640, 156.0]
     rotation: 0
     state: enabled
-- name: qtgui_waterfall_sink_x_0_0_0
-  id: qtgui_waterfall_sink_x
-  parameters:
-    affinity: ''
-    alias: ''
-    alpha1: '1.0'
-    alpha10: '1.0'
-    alpha2: '1.0'
-    alpha3: '1.0'
-    alpha4: '1.0'
-    alpha5: '1.0'
-    alpha6: '1.0'
-    alpha7: '1.0'
-    alpha8: '1.0'
-    alpha9: '1.0'
-    axislabels: 'True'
-    bw: samp_rate
-    color1: '0'
-    color10: '0'
-    color2: '0'
-    color3: '0'
-    color4: '0'
-    color5: '0'
-    color6: '0'
-    color7: '0'
-    color8: '0'
-    color9: '0'
-    comment: ''
-    fc: '0'
-    fftsize: '1024'
-    freqhalf: 'True'
-    grid: 'False'
-    gui_hint: ''
-    int_max: '10'
-    int_min: '-140'
-    label1: ''
-    label10: ''
-    label2: ''
-    label3: ''
-    label4: ''
-    label5: ''
-    label6: ''
-    label7: ''
-    label8: ''
-    label9: ''
-    legend: 'True'
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    name: '""'
-    nconnections: '1'
-    showports: 'False'
-    type: complex
-    update_time: '0.10'
-    wintype: window.WIN_BLACKMAN_hARRIS
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [920, 908.0]
-    rotation: 0
-    state: enabled
 - name: qtgui_waterfall_sink_x_0_0_1
   id: qtgui_waterfall_sink_x
   parameters:
@@ -1096,7 +1067,7 @@ blocks:
     clock_source6: ''
     clock_source7: ''
     comment: ''
-    dev_addr: '""'
+    dev_addr: '"num_send_frames=256,num_recv_frames=256"'
     dev_args: ''
     gain0: '0.4'
     gain1: '0'
@@ -1259,7 +1230,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1384, 628.0]
+    coordinate: [1608, 628.0]
     rotation: 0
     state: enabled
 - name: uhd_usrp_source_0
@@ -1439,7 +1410,7 @@ blocks:
     dc_offs_enb9: default
     dev_addr: '""'
     dev_args: ''
-    gain0: '0.3'
+    gain0: '0.25'
     gain1: '0'
     gain10: '0'
     gain11: '0'
@@ -1712,9 +1683,9 @@ connections:
 - [blocks_multiply_const_vxx_0, '0', audio_sink_0, '0']
 - [blocks_multiply_const_vxx_0, '0', qtgui_time_sink_x_0, '0']
 - [blocks_tagged_stream_multiply_length_0, '0', digital_gfsk_mod_0, '0']
-- [digital_gfsk_mod_0, '0', qtgui_waterfall_sink_x_0_0_0, '0']
-- [digital_gfsk_mod_0, '0', uhd_usrp_sink_0, '0']
+- [digital_gfsk_mod_0, '0', epy_block_0_0, '0']
 - [epy_block_0, pdus, pdu_pdu_to_tagged_stream_0, pdus]
+- [epy_block_0_0, '0', uhd_usrp_sink_0, '0']
 - [filter_fft_low_pass_filter_0, '0', rational_resampler_xxx_0, '0']
 - [network_socket_pdu_1, pdus, blocks_message_debug_0_1, print]
 - [network_socket_pdu_1, pdus, epy_block_0, pdus]
