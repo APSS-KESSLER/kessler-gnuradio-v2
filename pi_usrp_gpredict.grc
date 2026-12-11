@@ -49,7 +49,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: 436.5e6
+    value: 436e6
   states:
     bus_sink: false
     bus_source: false
@@ -109,7 +109,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: 2e6
+    value: 1e6
   states:
     bus_sink: false
     bus_source: false
@@ -144,18 +144,21 @@ blocks:
 - name: APSS_Rx_0
   id: APSS_Rx
   parameters:
+    Decimation: '5'
     affinity: ''
     alias: ''
-    baud: '9600'
+    baud: baud
     comment: ''
+    fsk_deviation_hz: freq_deviation
     maxoutbuf: '0'
     minoutbuf: '0'
-    samp_rate: 2e6
+    rx_offset: 1e3
+    samp_rate: samp_rate
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [640, 320.0]
+    coordinate: [640, 248.0]
     rotation: 0
     state: enabled
 - name: analog_fm_demod_cf_0
@@ -276,7 +279,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [552, 696.0]
+    coordinate: [816, 680.0]
     rotation: 0
     state: enabled
 - name: digital_gfsk_mod_0
@@ -297,7 +300,40 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [864, 684.0]
+    coordinate: [1136, 676.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nfrom gnuradio import gr\nimport pmt\n\nclass\
+      \ blk(gr.basic_block):\n    def __init__(self, prepend_bytes=8, append_bytes=6):\n\
+      \        gr.basic_block.__init__(\n            self,\n            name=\"PDU\
+      \ Zero Padder\",\n            in_sig=None,\n            out_sig=None\n     \
+      \   )\n        self.prepend_bytes = int(prepend_bytes)\n        self.append_bytes\
+      \ = int(append_bytes)\n        self.message_port_register_in(pmt.intern(\"pdus\"\
+      ))\n        self.message_port_register_out(pmt.intern(\"pdus\"))\n        self.set_msg_handler(pmt.intern(\"\
+      pdus\"), self.handle_msg)\n\n    def handle_msg(self, msg):\n        meta =\
+      \ pmt.car(msg)\n        data = pmt.to_python(pmt.cdr(msg))\n        prefix =\
+      \ np.zeros(self.prepend_bytes, dtype=np.uint8)\n        suffix = np.zeros(self.append_bytes,\
+      \ dtype=np.uint8)\n        padded = np.concatenate((prefix, data, suffix)).astype(np.uint8)\n\
+      \        out_pdu = pmt.cons(meta, pmt.to_pmt(padded))\n        self.message_port_pub(pmt.intern(\"\
+      pdus\"), out_pdu)\n"
+    affinity: ''
+    alias: ''
+    append_bytes: '6'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    prepend_bytes: '6'
+  states:
+    _io_cache: ('PDU Zero Padder', 'blk', [('prepend_bytes', '8'), ('append_bytes',
+      '6')], [('pdus', 'message', 1)], [('pdus', 'message', 1)], '', ['append_bytes',
+      'prepend_bytes'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [256, 668.0]
     rotation: 0
     state: enabled
 - name: filter_fft_low_pass_filter_0
@@ -354,7 +390,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1016, 316.0]
+    coordinate: [1464, 260.0]
     rotation: 0
     state: enabled
 - name: network_socket_pdu_1
@@ -391,7 +427,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 692.0]
+    coordinate: [512, 676.0]
     rotation: 0
     state: enabled
 - name: qtgui_time_sink_x_0
@@ -544,7 +580,7 @@ blocks:
     marker7: '-1'
     marker8: '-1'
     marker9: '-1'
-    name: '""'
+    name: '"symbolsync"'
     nconnections: '1'
     size: '1024'
     srate: samp_rate
@@ -585,7 +621,104 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [920, 412.0]
+    coordinate: [920, 260.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_time_sink_x_0_0_0
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'False'
+    gui_hint: ''
+    label1: Signal 1
+    label10: Signal 10
+    label2: Signal 2
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'True'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"DemodOutput"'
+    nconnections: '1'
+    size: '1024'
+    srate: samp_rate
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1'
+    ymin: '-1'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 468.0]
     rotation: 0
     state: enabled
 - name: qtgui_waterfall_sink_x_0_0
@@ -758,7 +891,7 @@ blocks:
     legend: 'True'
     maxoutbuf: '0'
     minoutbuf: '0'
-    name: '""'
+    name: '"xlator"'
     nconnections: '1'
     showports: 'False'
     type: complex
@@ -768,7 +901,68 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [776, 500.0]
+    coordinate: [920, 364.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_waterfall_sink_x_0_0_2
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: ''
+    int_max: '10'
+    int_min: '-140'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"filter"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.10'
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [736, 572.0]
     rotation: 0
     state: enabled
 - name: rational_resampler_xxx_0
@@ -904,7 +1098,7 @@ blocks:
     comment: ''
     dev_addr: '""'
     dev_args: ''
-    gain0: '0.8'
+    gain0: '0.4'
     gain1: '0'
     gain10: '0'
     gain11: '0'
@@ -1065,7 +1259,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1184, 636.0]
+    coordinate: [1384, 628.0]
     rotation: 0
     state: enabled
 - name: uhd_usrp_source_0
@@ -1137,7 +1331,7 @@ blocks:
     bw7: '0'
     bw8: '0'
     bw9: '0'
-    center_freq0: '436.5'
+    center_freq0: 435e6
     center_freq1: '0'
     center_freq10: '0'
     center_freq11: '0'
@@ -1245,7 +1439,7 @@ blocks:
     dc_offs_enb9: default
     dev_addr: '""'
     dev_args: ''
-    gain0: '0.7'
+    gain0: '0.3'
     gain1: '0'
     gain10: '0'
     gain11: '0'
@@ -1501,13 +1695,15 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [224, 300.0]
+    coordinate: [280, 292.0]
     rotation: 0
     state: enabled
 
 connections:
 - [APSS_Rx_0, '0', qtgui_time_sink_x_0_0, '0']
 - [APSS_Rx_0, '1', qtgui_waterfall_sink_x_0_0_1, '0']
+- [APSS_Rx_0, '2', qtgui_time_sink_x_0_0_0, '0']
+- [APSS_Rx_0, '3', qtgui_waterfall_sink_x_0_0_2, '0']
 - [APSS_Rx_0, Ax25 Out, blocks_message_debug_0_0, print]
 - [APSS_Rx_0, Ax25 Out, network_socket_pdu_0, pdus]
 - [APSS_Rx_0, ESPS Out, blocks_message_debug_0, print]
@@ -1518,9 +1714,10 @@ connections:
 - [blocks_tagged_stream_multiply_length_0, '0', digital_gfsk_mod_0, '0']
 - [digital_gfsk_mod_0, '0', qtgui_waterfall_sink_x_0_0_0, '0']
 - [digital_gfsk_mod_0, '0', uhd_usrp_sink_0, '0']
+- [epy_block_0, pdus, pdu_pdu_to_tagged_stream_0, pdus]
 - [filter_fft_low_pass_filter_0, '0', rational_resampler_xxx_0, '0']
 - [network_socket_pdu_1, pdus, blocks_message_debug_0_1, print]
-- [network_socket_pdu_1, pdus, pdu_pdu_to_tagged_stream_0, pdus]
+- [network_socket_pdu_1, pdus, epy_block_0, pdus]
 - [pdu_pdu_to_tagged_stream_0, '0', blocks_tagged_stream_multiply_length_0, '0']
 - [rational_resampler_xxx_0, '0', analog_fm_demod_cf_0, '0']
 - [uhd_usrp_source_0, '0', APSS_Rx_0, '0']
