@@ -1,0 +1,495 @@
+options:
+  parameters:
+    author: Joshua Leevers
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Receiver Chain for APSS Text Beacon and ESPS Channel
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: hb
+    hier_block_src_path: '.:'
+    id: APSS_Rx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: APSS Receiver
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: Decimation
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ''
+    short_id: ''
+    type: ''
+    value: '5'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [368, 132.0]
+    rotation: 0
+    state: enabled
+- name: analog_quadrature_demod_cf_0
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: (samp_rate//Decimation)/(2*math.pi*fsk_deviation_hz)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 332.0]
+    rotation: 0
+    state: enabled
+- name: baud
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ''
+    short_id: ''
+    type: ''
+    value: '9600'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [368, 60.0]
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.045'
+    max_dev: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '2'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: samp_rate/baud
+    ted_gain: '1.0'
+    ted_type: digital.TED_MUELLER_AND_MULLER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [632, 100.0]
+    rotation: 0
+    state: disabled
+- name: digital_symbol_sync_xx_0_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1'
+    loop_bw: '0.0628'
+    max_dev: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: ((samp_rate // Decimation) // baud)
+    ted_gain: '0.11'
+    ted_type: digital.TED_GARDNER
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [984, 276.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0
+  id: epy_block
+  parameters:
+    _source_code: "import pmt\nfrom gnuradio import gr\n\nclass pdu_second_byte_filter(gr.basic_block):\n\
+      \    \"\"\"\n    pass PDUs only if second byte == 0xFE\n    \"\"\"\n\n    def\
+      \ __init__(self):\n        gr.basic_block.__init__(\n            self,\n   \
+      \         name=\"PDU Appender Filter\",\n            in_sig=None,\n        \
+      \    out_sig=None\n        )\n\n        # Message ports\n        self.message_port_register_in(pmt.intern(\"\
+      in\"))\n        self.message_port_register_out(pmt.intern(\"out\"))\n\n    \
+      \    self.set_msg_handler(pmt.intern(\"in\"), self.handle_msg)\n\n    def handle_msg(self,\
+      \ msg):\n        # Expect (metadata . u8vector)\n        if not pmt.is_pair(msg):\n\
+      \            return\n\n        meta = pmt.car(msg)\n        data = pmt.cdr(msg)\n\
+      \n        if not pmt.is_u8vector(data):\n            return\n\n        vec =\
+      \ pmt.u8vector_elements(data)\n\n        # Need at least 2 bytes\n        if\
+      \ len(vec) < 2:\n            return\n\n        # Check second byte\n       \
+      \ if vec[1] == 0xFE:\n            # Pass through unchanged\n            return\
+      \ \n        else: \n\n            self.message_port_pub(\n                pmt.intern(\"\
+      out\"),\n                pmt.cons(meta, data)\n            )\n        # else:\
+      \ drop silently\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('PDU Appender Filter', 'pdu_second_byte_filter', [], [('in', 'message',
+      1)], [('out', 'message', 1)], '\npass PDUs only if second byte == 0xFE\n', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1528, 392.0]
+    rotation: 0
+    state: bypassed
+- name: epy_block_1
+  id: epy_block
+  parameters:
+    _source_code: "import pmt\nfrom gnuradio import gr\n\nclass pdu_ax25_byte_prepender_filter(gr.basic_block):\n\
+      \    \"\"\"\n    pass PDUs only if second byte == 0xA2\n    \"\"\"\n\n    def\
+      \ __init__(self):\n        gr.basic_block.__init__(\n            self,\n   \
+      \         name=\"PDU Ax25 Prepender\",\n            in_sig=None,\n         \
+      \   out_sig=None\n        )\n\n        # Message ports\n        self.message_port_register_in(pmt.intern(\"\
+      in\"))\n        self.message_port_register_out(pmt.intern(\"out\"))\n\n    \
+      \    self.set_msg_handler(pmt.intern(\"in\"), self.handle_msg)\n\n    def handle_msg(self,\
+      \ msg):\n        if not pmt.is_pair(msg):\n            return\n\n        meta\
+      \ = pmt.car(msg)\n        data = pmt.cdr(msg)\n\n        if not pmt.is_u8vector(data):\n\
+      \            return\n\n        vec = pmt.u8vector_elements(data)\n\n       \
+      \ if len(vec) < 2:\n            return\n\n        # DROP if second byte is 0xFE\n\
+      \        if vec[1] != 0xA2:\n            return\n\n        # PREPEND 0x00 safely\n\
+      \        new_vec = [0x00] + list(vec)\n\n        new_pmt = pmt.init_u8vector(len(new_vec),\
+      \ new_vec)\n\n        self.message_port_pub(\n            pmt.intern(\"out\"\
+      ),\n            pmt.cons(meta, new_pmt)\n        )\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('PDU Ax25 Prepender', 'pdu_ax25_byte_prepender_filter', [], [('in',
+      'message', 1)], [('out', 'message', 1)], '\npass PDUs only if second byte ==
+      0xA2\n', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1528, 288.0]
+    rotation: 0
+    state: bypassed
+- name: filter_fft_low_pass_filter_0
+  id: filter_fft_low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: 10e3
+    decim: '1'
+    gain: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    samp_rate: (samp_rate//Decimation)
+    type: ccc
+    width: 25e3
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 276.0]
+    rotation: 0
+    state: enabled
+- name: freq_xlating_fir_filter_xxx_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '0'
+    comment: ''
+    decim: Decimation
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1,samp_rate,samp_rate/(2*Decimation), 1000)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [240, 308.0]
+    rotation: 0
+    state: enabled
+- name: fsk_deviation_hz
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ''
+    short_id: ''
+    type: ''
+    value: '2400'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 140.0]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: '"math"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [472, 68.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_0
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: Ax25 Out
+    num_streams: '1'
+    optional: 'False'
+    type: message
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1720, 284.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_1
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: ESPS Out
+    num_streams: '1'
+    optional: 'False'
+    type: message
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1712, 388.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_2
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: raw_out
+    num_streams: '1'
+    optional: 'False'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 212.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_2_0
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: xlate
+    num_streams: '1'
+    optional: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 444.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_2_1
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: demod
+    num_streams: '1'
+    optional: 'False'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 444.0]
+    rotation: 0
+    state: enabled
+- name: pad_sink_2_1_0
+  id: pad_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: filet
+    num_streams: '1'
+    optional: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [752, 484.0]
+    rotation: 0
+    state: enabled
+- name: pad_source_0
+  id: pad_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    label: in
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_streams: '1'
+    optional: 'False'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [64, 316.0]
+    rotation: 0
+    state: enabled
+- name: rx_offset
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ''
+    short_id: ''
+    type: ''
+    value: 1e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [272, 132.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: ''
+    short_id: ''
+    type: ''
+    value: 2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [272, 60.0]
+    rotation: 0
+    state: enabled
+- name: satellites_ax25_deframer_0
+  id: satellites_ax25_deframer
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    g3ruh_scrambler: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    options: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1336, 284.0]
+    rotation: 0
+    state: enabled
+- name: satellites_endurosat_deframer_0
+  id: satellites_endurosat_deframer
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    options: '""'
+    threshold: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1336, 388.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [analog_quadrature_demod_cf_0, '0', digital_symbol_sync_xx_0_0, '0']
+- [analog_quadrature_demod_cf_0, '0', pad_sink_2_1, '0']
+- [digital_symbol_sync_xx_0_0, '0', pad_sink_2, '0']
+- [digital_symbol_sync_xx_0_0, '0', satellites_ax25_deframer_0, '0']
+- [digital_symbol_sync_xx_0_0, '0', satellites_endurosat_deframer_0, '0']
+- [epy_block_0, out, pad_sink_1, in]
+- [epy_block_1, out, pad_sink_0, in]
+- [filter_fft_low_pass_filter_0, '0', analog_quadrature_demod_cf_0, '0']
+- [filter_fft_low_pass_filter_0, '0', pad_sink_2_1_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', filter_fft_low_pass_filter_0, '0']
+- [freq_xlating_fir_filter_xxx_0, '0', pad_sink_2_0, '0']
+- [pad_source_0, '0', freq_xlating_fir_filter_xxx_0, '0']
+- [satellites_ax25_deframer_0, out, epy_block_1, in]
+- [satellites_endurosat_deframer_0, out, epy_block_0, in]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
